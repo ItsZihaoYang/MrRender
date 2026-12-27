@@ -33,6 +33,12 @@ MrRender comes in two editions. The **single-file HTML edition** opens directly 
 
 </div>
 
+<p align="center">
+  <img src="Workspace.png" alt="The Workspace of MrRender.">
+</p>
+
+<p align="center"><em>Figure 2. The Workspace of MrRender.</em></p>
+
 ## Release History
 
 <div align="justify">
