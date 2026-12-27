@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self' data: blob:; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'none'; worker-src 'self' blob:"
+    />
+    <title>MrRender v1.5.6 · Molecular Graphics Studio</title>
+    <link rel="icon" href="assets/logo.svg" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="glass">
+      <button class="brand" id="logo" title="Open 6inf.mr" aria-label="Open 6inf example"><img src="assets/logo.svg" width="34" alt="" />MrRender</button>
+      <i class="divider"></i>
+      <button id="import" class="soft" aria-label="Open" title="Replace scene with PDB files or project · Ctrl+O"><i data-i="upload"></i><span>Open</span></button>
+      <input id="file" multiple type="file" accept=".pdb,.ent,.pdb1,.mr,.mrpreset" hidden />
+      <button id="project" class="soft" title="Save project or personal preset (Ctrl+S)" aria-label="Save"><i data-i="file"></i><span>Save</span></button>
+      <div class="history">
+        <button id="undo" title="Undo (Ctrl+Z)" disabled><i data-i="undo"></i></button
+        ><button id="redo" title="Redo (Ctrl+Y)" disabled><i data-i="redo"></i></button>
+      </div>
+      <button id="document" title="File and example">
+        <i data-i="file"></i><strong id="filename">4HHB.pdb</strong><i data-i="down"></i>
+      </button>
+      <div class="right">
+        <div id="themes" role="group" aria-label="Theme">
+          <button data-mode="light" title="Light" aria-label="Light"><i data-i="sun"></i></button>
+          <button data-mode="dark" title="Dark" aria-label="Dark"><i data-i="moon"></i></button>
+          <button data-mode="system" title="System" aria-label="System"><i data-i="monitor"></i></button>
+        </div>
+        <button id="help" title="Help"><i data-i="help"></i></button><i class="divider"></i
+        ><button id="export" class="primary" aria-label="Export PNG" title="Export PNG"><i data-i="download"></i>Export PNG</button>
+      </div>
+    </header>
+    <main>
+      <aside id="left" class="glass">
+        <div class="heading">
+          <h2><i data-i="layers"></i>Structure</h2>
+          <button class="icon" id="add" title="New selection"><i data-i="plus"></i></button>
+          <button class="icon collapse" data-toggle="left" title="Hide structure" aria-controls="left"><i data-i="sideLeft"></i></button>
+        </div>
+        <div id="objects"></div>
+        <div class="objButtons"><button id="append" class="soft" title="Keep this scene and add PDB files"><i data-i="plus"></i>Add PDB</button>
+        <button id="align" class="soft" title="Superpose protein chains"><i data-i="align"></i>Align</button></div>
+        <input id="addFiles" type="file" accept=".pdb,.ent,.pdb1" multiple hidden>
+        <div id="objectTools" hidden><button id="moveObject">Move object</button><button id="resetObject" title="Reset object position"><i data-i="reset"></i></button></div>
+        <select id="model" hidden aria-label="Select model"></select>
+        <div id="layers"></div>
+        <button class="new" id="new"><i data-i="select"></i>New selection</button>
+        <div id="stats"></div>
+      </aside>
+      <section id="scene">
+        <div id="viewport"></div>
+        <canvas id="notes" hidden></canvas>
+        <canvas id="frames" hidden></canvas>
+        <div id="insets"></div>
+        <canvas id="contactPreview" hidden></canvas>
+        <div id="figureSurface" hidden></div>
+        <div id="rubber" hidden></div>
+        <div id="actionBar" hidden></div>
+        <div class="overlay" id="viewbar">
+          <button id="restoreLeft" data-toggle="left" title="Show structure" aria-controls="left"><i data-i="sideLeft"></i></button>
+          <button id="projection" title="Switch projection">
+            <i data-i="cube"></i><span>Orthographic</span><i data-i="down"></i>
+          </button>
+          <div id="figureStatus" hidden><span>Whole Figure</span><output id="figurePercent"></output><button id="figureDone" title="Exit Whole Figure (Esc)" aria-label="Exit Whole Figure"><i data-i="x"></i></button></div>
+          <button id="focus" title="Focus (F)"><i data-i="expand"></i></button>
+          <button id="restoreRight" data-toggle="inspector" title="Show appearance" aria-controls="inspector"><i data-i="sideRight"></i></button>
+        </div>
+        <div id="busy" hidden>Loading structure…</div>
+        <svg id="axes" viewBox="0 0 88 88" aria-label="Axes"></svg>
+        <div id="tools">
+          <button id="rotate" class="active" title="Rotate (R)"><i data-i="orbit"></i></button>
+          <button id="pan" title="Pan (H)"><i data-i="hand"></i></button>
+          <div class="pickTool"><button id="pick" title="Select (S)"><i data-i="cursor"></i></button><select id="level" aria-label="Selection level" title="Selection level"></select></div>
+          <i class="divider"></i>
+          <button id="out" title="Zoom out"><i data-i="minus"></i></button>
+          <button id="fit" title="Fit to canvas"><i data-i="fit"></i></button>
+          <button id="in" title="Zoom in"><i data-i="plus"></i></button>
+          <i class="divider"></i>
+          <button id="spin" title="Auto rotate"><i data-i="play"></i></button>
+          <button id="reset" title="Reset view (0)"><i data-i="reset"></i></button>
+          <button id="wholeFigure" title="Whole Figure · Pan and zoom all views" aria-label="Whole Figure" aria-pressed="false"><i data-i="whole"></i></button>
+        </div>
+        <div id="crop" hidden><span></span></div>
+      </section>
+      <aside id="inspector" class="glass">
+        <div class="heading">
+          <div id="tabs">
+            <button id="lookTab" title="Appearance" aria-label="Appearance" aria-pressed="true">A<span>ppearance</span></button>
+            <button id="measureTab" title="Measurements" aria-label="Measurements" aria-pressed="false">M<span>easurements</span></button>
+            <button id="detailTab" title="Details" aria-label="Details" aria-pressed="false">D<span>etails</span></button>
+            <button id="interactionTab" title="Computation" aria-label="Computation" aria-pressed="false">C<span>omputation</span></button>
+          </div>
+          <button class="icon collapse" data-toggle="inspector" title="Hide appearance" aria-controls="inspector"><i data-i="sideRight"></i></button>
+        </div>
+        <div id="viewChoice" hidden></div>
+        <div id="computeChoice" hidden><button id="contactsTab" aria-pressed="true">Interactions</button><button id="tunnelsTab" aria-pressed="false">Tunnels</button></div>
+        <div id="interactionPanel" hidden></div>
+        <div id="detailPanel" hidden></div>
+        <div id="measurePanel" hidden></div>
+        <div id="lookPanel">
+        <section id="pathEditor" hidden></section>
+        <div class="line" id="objectTarget"><span id="currentObject"></span><span id="target">All layers</span></div>
+        <section>
+          <div class="line"><h3>Representations</h3><span id="editing"></span></div>
+          <div id="styles"></div>
+        </section>
+        <section>
+          <div class="line">
+            <h3>Color</h3><label id="picker" title="Custom color"><input type="color" aria-label="Custom color"></label>
+            <select id="scheme" aria-label="Color">
+              <option value="chain">By chain</option>
+              <option value="custom">Custom</option>
+              <option value="element">By element</option>
+              <option value="sstruc">Secondary structure</option>
+              <option value="residueindex">Residue gradient</option>
+              <option value="hydrophobicity">Hydrophobicity</option>
+              <option value="bfactor">B-factor</option>
+            </select>
+          </div>
+          <div id="colors"></div>
+          <div id="shades" hidden></div>
+          <div id="sliders"></div>
+        </section>
+        <section>
+          <h3>Background</h3>
+          <div id="background"></div>
+        </section>
+        <section id="illumination">
+          <div class="line">
+            <h3>Lighting</h3>
+            <select id="lighting" aria-label="Lighting">
+              <option value="soft">Soft</option>
+              <option value="studio">Studio</option>
+              <option value="flat">Flat</option>
+              <option value="bold">Contrast</option>
+              <option value="ink">Ink Cartoon</option>
+              <option value="fine">Fine Cartoon</option>
+              <option value="silhouette">Silhouette</option>
+              <option value="surface">Soft Surface</option>
+              <option value="matte">Matte Studio</option>
+            </select>
+          </div>
+          <div id="brightness"></div>
+          <div class="line" id="edgeControls">
+            <label for="edgeMode">Outline</label>
+            <input type="color" id="edgeColor" aria-label="Custom outline color">
+            <select id="edgeMode"><option value="off">Off</option><option value="full">Full</option><option value="outer">Outer</option></select>
+          </div>
+          <div id="edgeStyle" hidden></div>
+        </section>
+        </div>
+      </aside>
+    </main>
+    <footer class="glass" id="dock">
+      <div class="dockLabel">
+        <h2><i data-i="palette"></i>Presets</h2>
+        <button id="gallery" title="Built-in and personal presets"><i data-i="grid"></i>Library</button>
+      </div>
+      <button id="prev" title="Previous presets"><i data-i="left"></i></button>
+      <div id="strip" aria-label="Presets"></div>
+      <button id="next" title="Next presets"><i data-i="right"></i></button>
+      <button id="foldDock" data-toggle="dock" title="Hide presets" aria-controls="strip"><i data-i="down"></i></button>
+    </footer>
+    <nav class="glass">
+      <button data-panel="left"><i data-i="layers"></i>Structure</button>
+      <button data-panel=""><i data-i="cube"></i>Canvas</button>
+      <button data-panel="inspector"><i data-i="sliders"></i>Inspect</button>
+    </nav>
+    <dialog id="modal" aria-labelledby="modalTitle">
+      <div class="heading">
+        <h2 id="modalTitle"></h2>
+        <button id="close" title="Close"><i data-i="x"></i></button>
+      </div>
+      <div id="content"></div>
+    </dialog>
+    <div id="toast" hidden role="status"></div>
+    <div id="drop" hidden>Drop a PDB, .mr project or .mrpreset</div>
+    <script src="vendor/ngl.js"></script>
+    <script src="assets/example.js"></script>
+    <script src="icons.js"></script>
+    <script src="palette.js"></script>
+    <script src="molecule.js"></script>
+    <script src="app.js"></script>
+    <script src="outline.js"></script>
+    <script src="projects.js"></script>
+    <script src="scene.js"></script>
+    <script src="geometry.js"></script>
+    <script src="measure.js"></script>
+    <script src="selection.js"></script>
+    <script src="details.js"></script>
+    <script src="whole.js"></script>
+    <script src="contacts.js"></script>
+    <script src="paths.js"></script>
+    <script src="tunnels.js"></script>
+    <script src="interaction.js"></script>
+    <script src="export.js"></script>
+  </body>
+</html>
