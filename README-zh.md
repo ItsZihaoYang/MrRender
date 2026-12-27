@@ -33,6 +33,12 @@ MrRender 提供两个版本。**单文件 HTML 版**可直接在 Edge 或 Chrome
 
 </div>
 
+<p align="center">
+  <img src="Workspace.png" alt="MrRender 的工作区示意图。">
+</p>
+
+<p align="center"><em>图 2. MrRender 的工作区示意图。</em></p>
+
 ## 版本历史
 
 <div align="justify">
